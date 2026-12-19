@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SmartSpend · Expense tracker</title><style>*{box-sizing:border-box}
+:root{--bg:#f4f6f2;--card:white;--ink:#172f2a;--mut:#61716d;--edge:#dce4de;--green:#09664d;--soft:#e1f2ea;--orange:#b76719;--red:#bd4938;--shade:#eef2ee;--pine:#103d34;--lime:#dbf68a}
+body{margin:0;background:var(--bg);font:15px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body.dark{--bg:#111e1a;--card:#1b2c26;--ink:#f3faf5;--mut:#b4c7c0;--edge:#31463d;--green:#8dedc3;--soft:#203f34;--shade:#233730;--red:#ffa895;--orange:#f4bc78;color-scheme:dark}
+h1,h2,h3,p{margin:0;line-height:1.3}h1{font-size:clamp(26px,2.3vw,37px);letter-spacing:-.04em}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:16px}p,small,.muted{color:var(--mut)}p{line-height:1.55}small{display:block;font-size:13px}b,strong,th{font-weight:650}button,input,select,a{font:inherit}button,a{cursor:pointer;transition:.16s ease}button{color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.38}
+button:hover,a:hover{filter:brightness(.95);box-shadow:0 2px 9px #152d2717}button:active{transform:translateY(1px)}button:disabled{cursor:wait;opacity:.6}a,.text{color:var(--green);font-weight:650;text-decoration:none}.text{padding:5px 0;background:transparent;border:none}.primary{background:#09664d;color:white;border-color:#09664d}.dark .primary{background:#9be9c1;border-color:#9be9c1;color:#11392c}.sub{background:var(--soft);color:var(--green);border-color:transparent}.danger{color:var(--red)}.sm{font-size:13px;padding:6px 11px;border-radius:8px}
+input,select{display:block;min-width:0;width:100%;border-radius:9px;background:var(--card);border:1px solid var(--edge);color:var(--ink);padding:10px 12px;min-height:44px}input[type=file]{padding:8px;max-width:100%}button:focus-visible,input:focus,select:focus,a:focus-visible{outline:3px solid #58ae94;outline-offset:2px}label{min-width:0;display:block;color:var(--mut);font-size:13px;font-weight:600}label input,label select{margin-top:6px;font-size:15px;font-weight:400}
+fieldset{border:0;padding:0;margin:0;min-width:0}.fieldErr,.err{color:var(--red);font-size:13px;font-weight:600}.fieldErr:not(:empty){display:block;margin-top:4px}.bad{border-color:var(--red)}
+.flex,.between,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between,.line{justify-content:space-between}.line{border-top:1px solid var(--edge);padding:14px 0}.line:last-child{padding-bottom:0}.line:first-child{border:0;padding-top:0}.stack{display:grid;gap:18px;align-content:start;min-width:0}.grid,.split,.three,.fields{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr)}.fields{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:13px;align-items:end}.fields span{grid-column:1/-1}.wide{grid-column:1/-1}.grow{flex:1;min-width:120px}.panel,.stat{padding:23px;border:1px solid var(--edge);border-radius:18px;background:var(--card);min-width:0;box-shadow:0 3px 8px #153b2903}.panel>h2{margin-bottom:17px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:750;letter-spacing:-1px}.brand svg{width:38px;height:38px;flex-shrink:0}.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;background:var(--card)}.cover{background:var(--pine);color:white;display:flex;flex-direction:column;justify-content:space-between;gap:34px;padding:6vh 6vw;overflow:hidden;position:relative}.cover h1{font-size:clamp(38px,4.4vw,77px);letter-spacing:-.055em;line-height:1.06;font-weight:650;margin:14px 0 18px}.cover h1 span{color:var(--lime)}.cover p,.cover small,.feature p,.feature small{color:#d0e6dd}.cover p{max-width:460px;font-size:17px}.cover small{letter-spacing:.5px}.art{width:100%;max-width:540px;margin:auto 0;display:block}.join{width:min(82%,414px);margin:auto;padding:40px 0}.join h1{font-size:33px}.join form{gap:14px}.join .brand{display:none}.join .flex>*{flex:1}.divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px;letter-spacing:1.2px;text-transform:uppercase}.divider:before,.divider:after{content:"";height:1px;background:var(--edge);flex:1}
+aside{position:fixed;inset-block:0;inset-inline-start:0;width:234px;background:#103d34;color:white;padding:25px 16px 18px;display:flex;flex-direction:column;overflow:auto;gap:18px;z-index:4}aside .brand{padding-inline:8px}nav{display:grid;gap:3px}aside button{color:#dcebe6;justify-content:start;text-align:start;background:none;border:none;font-weight:500;font-size:14px;padding:10px 12px;gap:12px;width:100%}aside button:hover{background:#ffffff13}aside button.selected{background:var(--lime);color:#153a2c;font-weight:650}.icon{width:19px;height:19px;flex:none;vertical-align:middle}aside small,.kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.45px}aside small{color:#9fc4b7;margin:13px 11px 5px}.bottom{margin-top:auto;border-top:1px solid #ffffff24;padding-top:15px}.bottom div{padding-inline:9px;overflow-wrap:anywhere}.bottom small{letter-spacing:.7px;margin:3px 0 10px}
+main{margin-inline-start:234px;min-width:0;padding:34px clamp(23px,3.2vw,62px) 56px}main>section{max-width:1430px;margin:auto}header{margin-bottom:28px}.kicker{color:var(--green);margin-bottom:7px}.chip{display:inline-flex;align-items:center;color:var(--green);background:var(--soft);font-size:12px;font-weight:650;padding:4px 10px;border-radius:30px;gap:6px}.chip.warn{color:var(--orange);background:var(--shade)}.stat{padding:21px 23px}.num{font-size:clamp(22px,2vw,34px);font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15;margin:15px 0 9px}.feature{color:white;background:#103d34;position:relative;overflow:hidden;isolation:isolate;border-color:#103d34}.feature:after,.feature:before{content:"";position:absolute;inset-inline-end:-76px;bottom:-116px;width:260px;height:230px;border:1px solid #a3edc861;transform:rotate(-35deg);border-radius:50%;box-shadow:0 0 0 16px #74c49414,0 0 0 34px #74c49412,0 0 0 52px #74c4940d;z-index:-1}.feature:before{inset-inline-end:-103px;bottom:-147px}.feature .num{color:var(--lime)}.up{color:var(--green)}.down{color:var(--red)}.dot{display:inline-block;border-radius:100%;width:10px;height:10px;margin-inline-end:7px}.ring{width:100%;max-width:180px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto}.hole{width:65%;height:65%;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}.donut{display:grid;grid-template-columns:40% 1fr;gap:18px;align-items:center;padding:25px 0 12px;min-height:231px}.legend{font-size:13px;gap:13px}.legend .between{gap:7px}.chart{width:100%;display:block;max-height:260px;overflow:visible;margin:16px 0 0}.chart text{font-size:12px;fill:var(--mut)}.rail{height:9px;border-radius:99px;background:var(--shade);overflow:hidden;margin:13px 0}.rail i{display:block;height:100%;background:#2b976d;border-radius:99px}.rail i.red{background:#de6148}.rail i.orange{background:#e0a13d}.scroll{overflow-x:auto;min-width:0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:start;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:13px 12px;border-bottom:1px solid var(--edge);text-align:start}th{font-size:12px;color:var(--mut);background:var(--shade)}td:first-child{max-width:250px;white-space:normal;overflow-wrap:anywhere}tbody tr:last-child td{border:0}td button+button{margin-inline-start:6px}.empty{padding:27px 6px;text-align:center;color:var(--mut)}.wrap,h2,h3,b{overflow-wrap:anywhere}.mini{max-width:175px}#notice{position:fixed;bottom:25px;inset-inline-end:25px;color:white;background:#123b31;border:1px solid #598477;box-shadow:0 10px 28px #0002;padding:14px 22px;max-width:90vw;z-index:12;border-radius:12px}.loading{padding:10vw;text-align:center}.mobile{display:none}
+@media(max-width:1150px){.split{grid-template-columns:1fr}.panel,.stat{padding:18px}.donut{grid-template-columns:1fr 1fr}.three{gap:12px}.num{font-size:23px}}
+@media(max-width:900px){aside{display:none;box-shadow:0 0 0 100vmax #091f2388}aside.open{display:flex}.mobile{display:inline-flex}main{margin:0;padding:22px 18px}.auth{grid-template-columns:1fr}.cover{display:none}.join{width:min(89%,430px)}.join .brand{display:flex;margin-bottom:24px}header{margin-bottom:19px}.grid,.split{gap:13px}}
+@media(max-width:670px){.three,.grid{grid-template-columns:minmax(0,1fr)}.three{gap:10px}.stat{padding:16px 19px}.num{margin:7px 0 4px}.stack{gap:13px}.panel{padding:16px}.donut{gap:15px;grid-template-columns:1fr}.auth h1{font-size:29px}.flex{gap:9px}.fields{grid-template-columns:1fr}.chart text{font-size:15px}.line{gap:9px}header>div{width:100%}header .mini{max-width:155px}.between{gap:10px}.kicker{letter-spacing:.6px}}
+[dir=rtl] h1,[dir=rtl] .kicker,[dir=rtl] small{letter-spacing:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div id="app"><p class="loading">Opening SmartSpend…</p></div><div id="notice" role="status" hidden></div><script type="module">const uid=()=>crypto.randomUUID()
+const today=()=>new Date().toISOString().slice(0,10)
+const month=(n=0,base=today().slice(0,7))=>{
+ const [y,m]=base.split('-').map(Number)
+ return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7)
+}
+const addDays=(day,n)=>new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10)
+function check(ok,message,field=''){
+ if(!ok)throw Object.assign(new Error(message),{field,expected:true})
+}
+function clean(value,key='name',max=120){
+ const s=String(value??'').trim()
+ check(s.length&&s.length<=max,`Enter 1–${max} characters.`,key)
+ return s
+}
+function day(value,key='date'){
+ check(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&addDays(value,0)===value,'Choose a valid date.',key)
+ return value
+}
+function cents(v,field='amount',zero=false){
+ const s=String(v??'').trim(),x=Math.round(Number(s)*100)
+ check(/^\d{1,10}(\.\d{1,2})?$/.test(s)&&(zero?x>=0:x>0),zero?'Use zero or a positive amount.':'Use a positive amount with up to two decimals.',field)
+ return x
+}
+const sum=(a,f=x=>x.amount)=>a.reduce((total,x)=>total+f(x),0)
+function findRow(rows,id,key='id'){
+ const r=rows.find(x=>x.id===id)
+ check(r,'Choose an existing record.',key)
+ return r
+}
+const defaults=['Food','Transportation','Shopping','Entertainment','Bills','Health','Other']
+const empty=()=>({users:[],audit:[],backups:[],active:null,seen:0,mail:null,tries:{},created:Date.now()})
+function profile(name,email,hash,role='User'){
+ return {id:uid(),role,name,email,hash,created:today(),suspended:false,theme:'Light',lang:'English',dateFormat:'DD/MM/YYYY',currency:'EGP',
+ categories:[...defaults],wallets:[{id:uid(),name:'Cash',opening:0}],entries:[],rules:[],goals:[],budgets:[],alerts:[],mute:[],history:[],dismissed:[]}
+}
+function seed(){
+ const db=empty()
+ const u=profile('Nour Sami','nour@example.test',null),admin=profile('Demo Admin','admin@example.test',null,'Administrator')
+ db.users=[u,admin,profile('Omar Ali','omar@example.test',null)]
+ u.wallets[0].opening=340000
+ u.wallets.push({id:uid(),name:'Bank card',opening:900000})
+ const add=(date,amount,category,description,type='Expense',i=0)=>u.entries.push({id:uid(),date,amount:amount*100,category,description,type,wallet:u.wallets[i].id})
+ for(let n=5;n>=0;n--){
+  const m=month(-n)
+  add(m+'-01',7800+(5-n)*250,'Other','Salary','Income',1)
+  for(let j=0;j<10;j++)add(m+'-'+String(j+1).padStart(2,'0'),65+(j*17+n*7)%73,'Food',['Market','Lunch','Groceries'][j%3])
+  add(m+'-04',460+n*30,'Bills','Electricity','Expense',1)
+  add(m+'-07',350+n*25,'Transportation','Metro pass')
+  add(m+'-09',250+(5-n)*75,'Shopping','Supplies')
+  add(m+'-11',330+n*21,'Entertainment','Cinema')
+ }
+ add(month()+'-12',1240,'Food','Family dinner','Expense',1)
+ u.budgets=[['Food',2500],['Transportation',700],['Bills',1200]].map(([category,limit])=>({id:uid(),month:month(),category,limit:limit*100,sent:[]}))
+ u.goals.push({id:uid(),name:'New laptop',target:2500000,due:month(4)+'-15',contributions:[{wallet:u.wallets[1].id,amount:750000,date:today()}]})
+ return db
+}
+
+
+const bytes=new TextEncoder()
+const hex=data=>Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('')
+const digest=async s=>hex(await crypto.subtle.digest('SHA-256',bytes.encode(s)))
+async function derive(secret,salt){
+ const key=await crypto.subtle.importKey('raw',bytes.encode(secret),'PBKDF2',false,['deriveBits'])
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes.encode(salt)},key,256))
+}
+async function hashSecret(value,field='password'){
+ check(typeof value==='string'&&value.length>=8&&bytes.encode(value).length<=72,'Use at least 8 characters and up to 72 bytes.',field)
+ if(globalThis.bcrypt)return globalThis.bcrypt.hash(value,12)
+ const salt=uid()
+ return salt+':'+await derive(value,salt)
+}
+async function matches(user,pw){
+ if(!user?.hash||typeof pw!=='string'||bytes.encode(pw).length>72)return false
+ if(user.hash.startsWith('$2'))return Boolean(globalThis.bcrypt&&await globalThis.bcrypt.compare(pw,user.hash))
+ const [salt,saved]=user.hash.split(':')
+ const got=await derive(pw,salt)
+ return [...got].reduce((v,c,i)=>v|(c.charCodeAt(0)^saved.charCodeAt(i)),0)===0
+}
+function audit(db,user,action){
+ db.audit.unshift({at:new Date().toISOString(),actor:user?.name||'System',user:user?.id||'',action})
+ db.audit.length=Math.min(1500,db.audit.length)
+}
+function backup(db,who){
+ const copy=structuredClone(db.users)
+ for(const u of copy)delete u.reset
+ db.backups.unshift({id:uid(),time:new Date().toISOString(),users:copy})
+ db.backups=db.backups.slice(0,7)
+ audit(db,who,'Created backup')
+}
+function remove(db,user){
+ db.users=db.users.filter(u=>u.id!==user.id)
+ db.backups=[];db.mail=null
+ for(const item of db.audit)if(item.user===user.id)item.actor='Deleted user'
+}
+function current(db){
+ if(Date.now()-db.seen>=1800000)db.active=null
+ const u=db.users.find(u=>u.id===db.active&&!u.suspended)
+ if(u)db.seen=Date.now()
+ return u
+}
+async function accounts(db,act,p,send){
+ const email=String(p.email||'').trim().toLowerCase()
+ let u=db.users.find(x=>x.email===email)
+ if(act==='signout'){db.active=null;db.mail=null;return 'Signed out.'}
+ if(act==='forgot'){
+  db.mail=null
+  if(u?.hash&&!u.suspended){
+   const token=uid()+uid()
+   u.reset={hash:await digest(token),expires:Date.now()+900000}
+   if(send)await send(email,token)
+   else db.mail={email,token,expires:u.reset.expires}
+  }
+  return 'If the account exists, its reset link is available for 15 minutes.'
+ }
+ if(act==='reset'){
+  const token=await digest(String(p.token))
+  u=db.users.find(x=>x.reset?.hash===token&&x.reset.expires>Date.now()&&!x.suspended)
+  check(u,'This reset link is invalid or expired.')
+  u.hash=await hashSecret(p.password)
+  delete u.reset;db.active=null;db.mail=null;delete db.tries[u.email];audit(db,u,'Reset password')
+  return 'Password updated. Sign in again.'
+ }
+ if(act==='signup'){
+  check(/^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/.test(email)&&email.length<200&&!u,'Choose a valid, unused email.','email')
+  u=profile(clean(p.name),email,await hashSecret(p.password))
+  db.users.push(u)
+ }else if(act==='demo'){
+  u=db.users.find(x=>!x.hash&&x.role===p.role&&!x.suspended)
+  check(u,'This sample profile is unavailable. Reset the sample data to start again.')
+ }else if(act==='signin'){
+  check(email.includes('@')&&email.length<=200,'Enter your email.','email')
+  const t=db.tries[email]||{count:0,until:0}
+  check(t.until<=Date.now(),'Too many attempts. Try again in five minutes.')
+  if(!u||u.suspended||!await matches(u,p.password)){
+   if(t.count>=5)t.count=0
+   if(++t.count>=5)t.until=Date.now()+300000
+   db.tries[email]=t
+   return {error:'Incorrect credentials or unavailable account.',field:'password'}
+  }
+  delete db.tries[email]
+ }else check(false,'Unknown action.')
+ db.active=u.id;db.seen=Date.now();db.mail=null;audit(db,u,'Signed in')
+ return 'Welcome, '+u.name+'.'
+}
+async function settings(db,u,a,p){
+ if(a==='profile'){
+  u.name=clean(p.name)
+  check(['EGP','USD','EUR','SAR','AED','GBP'].includes(p.currency),'Invalid currency.')
+  u.currency=p.currency
+ }else if(a==='preferences'){
+  for(const [k,values] of Object.entries({theme:['Light','Dark'],lang:['English','العربية'],dateFormat:['DD/MM/YYYY','MM/DD/YYYY','YYYY-MM-DD']})){
+   check(values.includes(p[k]),'Invalid preference.');u[k]=p[k]
+  }
+ }else if(a==='changePassword'){
+  check(await matches(u,p.current),'Enter your current password. Sample accounts have no password.','current')
+  u.hash=await hashSecret(p.password);delete u.reset
+ }else if(a==='deleteSelf'){
+  check(p.confirm&&u.role==='User','Confirmation required.')
+  db.active=null;remove(db,u);return 'Account removed.'
+ }else check(false,'Unknown preference.')
+ audit(db,u,'Updated '+a)
+ return 'Changes saved.'
+}
+function administration(db,u,a,p){
+ check(u.role==='Administrator','Administrator access required.')
+ if(a==='backup')backup(db,u)
+ else if(a==='restore'){
+  check(p.confirm,'Confirm the restore.')
+  const copy=findRow(db.backups,p.id)
+  db.users=structuredClone(copy.users);db.mail=null;db.tries={}
+  audit(db,u,'Restored '+copy.time)
+ }else {
+  const target=findRow(db.users,p.id)
+  check(target.role==='User','This operation requires a user account.')
+  if(a==='deleteUser'){check(p.confirm,'Confirm deletion.');remove(db,target)}
+  else if(a==='suspend'||a==='activate')target.suspended=a==='suspend'
+  else check(false,'Unknown administrator operation.')
+  audit(db,u,a+' · '+(a==='deleteUser'?'Deleted user':target.name))
+ }
+ return 'Administrator action saved.'
+}
+
+
+const saved=g=>sum(g.contributions)
+function balance(u,id){
+ const w=findRow(u.wallets,id,'wallet')
+ const delta=sum(u.entries.filter(e=>e.wallet===id),e=>e.type==='Income'?e.amount:-e.amount)
+ return w.opening+delta-sum(u.goals.flatMap(g=>g.contributions).filter(e=>e.wallet===id))
+}
+function walletActions(u,a,p){
+ if(a==='wallet'){
+  const w={name:clean(p.name),opening:cents(p.opening,'opening',true)}
+  check(!u.wallets.some(x=>x.name.toLowerCase()===w.name.toLowerCase()&&x.id!==p.id),'Choose a different name.','name')
+  if(p.id)Object.assign(findRow(u.wallets,p.id),w)
+  else u.wallets.push({...w,id:uid()})
+ }else if(a==='deleteWallet'){
+  check(p.confirm&&u.wallets.length>1,'Keep at least one wallet.')
+  check(![...u.entries,...u.rules,...u.goals.flatMap(g=>g.contributions)].some(x=>x.wallet===p.id),'This wallet is in use. Move its entries first.')
+  u.wallets=u.wallets.filter(w=>w.id!==p.id)
+ }else if(['category','deleteCategory'].includes(a)){
+  const old=p.old
+  check(!old||u.categories.includes(old)&&!defaults.includes(old),'Choose a custom category.')
+  const next=a==='deleteCategory'?'Other':clean(p.name,'name',35)
+  if(a==='category')check(!u.categories.some(x=>x!==old&&x.toLowerCase()===next.toLowerCase()),'Category names must be unique.','name')
+  if(old){
+   if(a==='deleteCategory'){
+    check(p.confirm,'Confirm deletion.')
+    u.categories.splice(u.categories.indexOf(old),1)
+    u.budgets=u.budgets.filter(b=>b.category!==old)
+   }else u.categories[u.categories.indexOf(old)]=next
+   for(const x of [...u.entries,...u.rules,...u.budgets])if(x.category===old)x.category=next
+   u.mute=u.mute.flatMap(x=>x!==old?[x]:a==='category'?[next]:[])
+  }else if(a==='category')u.categories.push(next)
+ }else if(a==='goal'){
+  u.goals.push({id:uid(),name:clean(p.name),target:cents(p.target,'target'),due:day(p.due,'due'),contributions:[]})
+ }else if(a==='contribute'){
+  const g=findRow(u.goals,p.goal,'goal'),amount=cents(p.amount)
+  check(balance(u,p.wallet)>=amount,'This wallet has insufficient funds.','wallet')
+  g.contributions.unshift({date:today(),wallet:p.wallet,amount})
+ }else check(false,'Unknown operation.')
+ return 'Changes saved.'
+}
+
+
+function entry(u,p){
+ const fields={}
+ function read(k,fn){try{return fn()}catch(e){fields[k]=e.message}}
+ const row={
+  date:read('date',()=>day(p.date)),amount:read('amount',()=>cents(p.amount)),
+  description:read('description',()=>clean(p.description,'description',240)),
+  category:p.category,type:p.type,wallet:p.wallet
+ }
+ if(!u.categories.includes(row.category))fields.category='Choose a valid category.'
+ if(!['Income','Expense'].includes(p.type))fields.type='Choose a transaction type.'
+ if(!u.wallets.some(w=>w.id===p.wallet))fields.wallet='Choose one of your wallets.'
+ if(Object.keys(fields).length)throw Object.assign(new Error('Check the highlighted fields.'),{fields,expected:true})
+ return row
+}
+function nextDue(r,date){
+ if(r.period==='Weekly')return addDays(date,7)
+ const m=month(1,date.slice(0,7)),last=Number(addDays(month(1,m)+'-01',-1).slice(-2))
+ return m+'-'+String(Math.min(last,r.anchor)).padStart(2,'0')
+}
+function recurring(u,now=today()){
+ for(const r of u.rules)while(r.due<=now){
+  if(!u.entries.some(e=>e.rule===r.id&&e.due===r.due)){
+   const {period,due,anchor,id,...row}=r
+   u.entries.push({...row,date:due,id:uid(),rule:id,due})
+  }
+  r.due=nextDue(r,r.due)
+ }
+}
+function parseCSV(text){
+ check(typeof text==='string'&&text.length<=500000,'CSV files can have up to 500,000 characters.')
+ text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+ const rows=[];let quoted=false,word='',row=[],start=1,line=1
+ for(let i=0;i<=text.length;i++){
+  const c=text[i]??'\n'
+  if(c==='"'){
+   if(quoted&&text[i+1]==='"'){word+='"';i++}
+   else quoted=!quoted
+  }else if(!quoted&&(c===','||c==='\n')){
+   row.push(word.trim());word=''
+   if(c==='\n'){if(row.some(Boolean))rows.push({start,row});row=[];start=line+1}
+  }else word+=c
+  if(c==='\n')line++
+ }
+ check(!quoted&&rows.length>1&&rows.length<=5001,'Include a header and between 1 and 5,000 complete rows.')
+ const head=rows.shift().row.map(k=>k.toLowerCase())
+ check(['date','amount','category','description'].every(x=>head.includes(x)),'Headers must include date, amount, category and description.')
+ return rows.map(({row,start})=>({number:start,bad:row.length!==head.length,data:Object.fromEntries(head.map((k,i)=>[k,row[i]]))}))
+}
+function preview(u,p){
+ findRow(u.wallets,p.wallet,'wallet')
+ const key=x=>JSON.stringify([x.date,x.amount,x.category,x.description.toLowerCase(),x.type,x.wallet])
+ const seen=new Set(u.entries.map(key))
+ return parseCSV(p.csv).map(({number,bad,data})=>{
+  try{
+   check(!bad,'Column count differs from header.')
+   const item=entry(u,{...data,type:data.type||'Expense',wallet:p.wallet})
+   const k=key(item),duplicate=seen.has(k);seen.add(k)
+   return {number,item,status:duplicate?'Duplicate':'Ready',reason:duplicate?'Already recorded or repeated in file':''}
+  }catch(e){return {number,status:'Rejected',reason:e.fields?Object.entries(e.fields).map(([k,v])=>k+' — '+v).join(' '):e.message}}
+ })
+}
+function ledger(u,a,p){
+ if(a==='entry'){
+  const data=entry(u,p)
+  if(p.id)Object.assign(findRow(u.entries,p.id),data)
+  else{
+   const id=uid(),e={...data,id}
+   if(['Weekly','Monthly'].includes(p.period)){
+    check(data.date>=month(-120)+'-01','Choose a more recent recurring date.','date')
+    const rule={...data,id:uid(),period:p.period,anchor:Number(data.date.slice(-2))}
+    rule.due=nextDue(rule,data.date);u.rules.push(rule)
+    e.rule=rule.id;e.due=data.date
+   }
+   u.entries.push(e)
+  }
+ }else if(a==='deleteEntry'||a==='stop'){
+  check(p.confirm,'Confirmation required.')
+  const k=a==='stop'?'rules':'entries'
+  findRow(u[k],p.id);u[k]=u[k].filter(x=>x.id!==p.id)
+ }else if(a==='preview'||a==='import'){
+  const rows=preview(u,p)
+  if(a==='preview')return {preview:rows}
+  check(p.confirm,'Please confirm the import.')
+  const count=k=>rows.filter(r=>r.status===k).length
+  for(const r of rows)if(r.status==='Ready')u.entries.push({...r.item,id:uid()})
+  u.history.unshift({date:today(),file:clean(p.file,'file',255),imported:count('Ready'),rejected:count('Rejected'),duplicates:count('Duplicate')})
+  return count('Ready')+' entries imported.'
+ }else check(false,'Unknown ledger operation.')
+ return 'Ledger updated.'
+}
+function search(u,p={}){
+ const q=String(p.q||'').toLowerCase(),key=p.sort?.startsWith('Amount')?'amount':'date'
+ const sign=p.sort?.endsWith('ascending')?1:-1
+ return u.entries.filter(e=>(!p.from||e.date>=p.from)&&(!p.to||e.date<=p.to)&&(!p.category||e.category===p.category)&&(!p.type||e.type===p.type)&&(!p.wallet||p.wallet===e.wallet)&&e.description.toLowerCase().includes(q))
+ .sort((a,b)=>sign*(key==='amount'?a.amount-b.amount:a.date.localeCompare(b.date)))
+}
+
+
+function usage(u,b){
+ const spent=sum(u.entries.filter(e=>e.type==='Expense'&&e.date.startsWith(b.month)&&e.category===b.category))
+ const left=b.limit-spent,ratio=spent/b.limit
+ const days=Math.max(0,(Date.parse(month(1,b.month)+'-01')-Math.max(Date.parse(today()),Date.parse(b.month+'-01')))/86400000)
+ return {spent,left,ratio,daily:days?Math.floor(Math.max(0,left)/days):0,color:ratio>1?'red':ratio>=.8?'orange':'green'}
+}
+function notify(u){
+ for(const b of u.budgets){
+  const {ratio}=usage(u,b)
+  for(const level of [80,100]){
+   if((level===80?ratio>=.8:ratio>1)&&!b.sent.includes(level)&&!u.mute.includes(b.category)){
+    b.sent.push(level)
+    u.alerts.unshift({id:uid(),date:today(),text:b.category+' · '+b.month+(level===80?' reached 80% of budget.':' exceeded the budget.'),read:false})
+   }
+  }
+ }
+}
+function budgets(u,a,p){
+ if(a==='budget'){
+  check(u.categories.includes(p.category),'Choose a category.','category')
+  day(p.month+'-01','month')
+  check(!u.budgets.some(b=>b.category===p.category&&b.month===p.month&&p.id!==b.id),'Edit the existing budget for this month.','category')
+  const b={category:p.category,month:p.month,limit:cents(p.limit,'limit')}
+  if(p.id){
+   const old=findRow(u.budgets,p.id)
+   if(old.category!==b.category||old.month!==b.month)old.sent=[]
+   Object.assign(old,b)
+  }else u.budgets.push({...b,sent:[],id:uid()})
+ }else if(a==='deleteBudget'){
+  check(p.confirm,'Confirm deletion.');u.budgets=u.budgets.filter(x=>x.id!==p.id)
+ }else if(a==='read')findRow(u.alerts,p.id).read=true
+ else if(a==='clear')u.alerts=u.alerts.filter(x=>x.id!==p.id)
+ else if(a==='mute'){
+  check(u.categories.includes(p.category),'Invalid category.')
+  u.mute=u.mute.includes(p.category)?u.mute.filter(x=>x!==p.category):[...u.mute,p.category]
+ }else check(false,'Unknown operation.')
+ return 'Budget preferences and alerts updated.'
+}
+
+
+
+const interval=m=>({from:m+'-01',to:addDays(month(1,m)+'-01',-1)})
+function report(u,p){
+ day(p.from,'from');day(p.to,'to')
+ check(p.from<=p.to,'End date must follow start date.','to')
+ const rows=search(u,p),expenses=rows.filter(e=>e.type==='Expense')
+ const income=sum(rows.filter(e=>e.type==='Income')),spent=sum(expenses)
+ const groups=u.categories.map(cat=>({cat,amount:sum(expenses.filter(e=>e.category===cat))})).filter(x=>x.amount).sort((a,b)=>b.amount-a.amount)
+ return {income,spent,net:income-spent,rows,groups,top:expenses.sort((a,b)=>b.amount-a.amount).slice(0,3)}
+}
+function csv(u,p){
+ const data=report(u,p)
+ check(data.rows.length,'No transactions in the selected range.')
+ const safe=s=>'"'+String(s).replace(/^[=+@\-\t\r]/,v=>"'"+v).replaceAll('"','""')+'"'
+ return ['date,amount,category,description,type,wallet',...data.rows.map(e=>[e.date,(e.amount/100).toFixed(2),e.category,e.description,e.type,u.wallets.find(w=>w.id===e.wallet)?.name].map(safe).join(','))].join('\r\n')
+}
+
+
+function flags(u){
+ const buckets=new Map(),result=[]
+ const rows=u.entries.filter(e=>e.type==='Expense').sort((a,b)=>a.date.localeCompare(b.date))
+ for(const e of rows){
+  if(!buckets.has(e.category))buckets.set(e.category,{n:0,mean:0,m2:0})
+  const b=buckets.get(e.category)
+  const limit=b.mean+2*Math.sqrt(b.m2/(b.n||1))
+  if(b.n>=10&&e.amount>limit)result.push({...e,limit:Math.round(limit),n:b.n})
+  const delta=e.amount-b.mean
+  b.mean+=delta/++b.n
+  b.m2+=delta*(e.amount-b.mean)
+ }
+ return result.reverse()
+}
+function insights(u,m){
+ const list=u.entries.filter(e=>e.date.startsWith(m)),prior=month(-1,m)
+ const total=sum(list.filter(e=>e.type==='Expense'))
+ const by=(cat,period)=>sum(u.entries.filter(x=>x.date.startsWith(period)&&x.category===cat&&x.type==='Expense'))
+ const groups=u.categories.map(cat=>{
+  const amount=by(cat,m),old=by(cat,prior)
+  return {cat,amount,old,share:total?amount/total:0,delta:amount-old}
+ }).sort((a,b)=>b.amount-a.amount)
+ const top=groups[0],saving=Math.round(top.amount/10)
+ return {eligible:list.length>=10,total,groups,top,saving,tip:!u.dismissed.includes(m)&&saving>0}
+}
+function review(u,a,p){
+ if(a==='dismissTip')u.dismissed.push(p.month)
+ else{
+  check(['Confirmed','Dismissed'].includes(p.action)&&flags(u).some(x=>x.id===p.id),'Choose an unusual expense.')
+  findRow(u.entries,p.id).decision=p.action
+ }
+ return 'Review saved.'
+}
+
+
+
+
+
+
+
+
+
+function tick(db){
+ for(const user of db.users)if(!user.suspended&&user.role==='User'){recurring(user);notify(user)}
+ if(!db.backups.length||Date.now()-Date.parse(db.backups[0].time)>=86400000)backup(db,null)
+ if(db.mail?.expires<Date.now())db.mail=null
+}
+function view(db){
+ const user=current(db)
+ if(!user)return {user:null,mail:db.mail}
+ const {hash,reset,...account}=user
+ if(user.role==='User')return {user:account}
+ const users=db.users.map(({id,name,email,created,role,suspended})=>({id,name,email,created,role,suspended}))
+ const daily={}
+ for(const u of db.users)for(const e of u.entries)daily[e.date]=(daily[e.date]||0)+1
+ return {user:account,users,daily,audit:db.audit,backups:db.backups.map(({id,time,users})=>({id,time,count:users.length}))}
+}
+async function execute(state,a,p={},send){
+ let db=state?structuredClone(state):seed()
+ tick(db)
+ const u=current(db)
+ let result=''
+ if(a==='state'){}
+ else if(a==='restart'){check(p.confirm,'Confirm sample reset.');db=seed()}
+ else if(['signup','signin','forgot','reset','demo','signout'].includes(a))result=await accounts(db,a,p,send)
+ else{
+  check(u,'Sign in to continue.')
+  if(['activate','suspend','deleteUser','backup','restore'].includes(a))result=administration(db,u,a,p)
+  else if(['preferences','profile','changePassword','deleteSelf'].includes(a))result=await settings(db,u,a,p)
+  else{
+   check(u.role==='User','Select a personal account.')
+   if(['wallet','deleteWallet','goal','contribute','category','deleteCategory'].includes(a))result=walletActions(u,a,p)
+   else if(['entry','deleteEntry','stop','preview','import'].includes(a))result=ledger(u,a,p)
+   else if(['budget','deleteBudget','mute','clear','read'].includes(a))result=budgets(u,a,p)
+   else if(['dismissTip','flag'].includes(a))result=review(u,a,p)
+   else if(a==='export')result={csv:csv(u,p)}
+   else if(a==='report')result={report:report(u,p)}
+   else if(a==='search')result={rows:search(u,p)}
+   else check(false,'Unknown action.')
+  }
+ }
+ tick(db)
+ return {db,response:{...view(db),...(typeof result==='string'?{message:result}:result)}}
+}
+
+
+
+
+
+
+
+
+const app=document.querySelector('#app')
+const standalone=true
+const prototype=standalone||location.pathname==='/prototype'
+const film=location.pathname==='/demo'
+let S={},U=null,M=month(),pageName='Dashboard',edit=null,auth='signin',filter={},period=interval(M),cmp=[month(-1),M],batch=null,pg=0,noticeTimer,query={},userSearch='',startToken=location.hash.startsWith('#reset/')?location.hash.slice(7):''
+if(startToken)auth='reset'
+let mem=null
+async function request(action,p={}){
+ if(prototype){
+  let base=mem
+  try{base=JSON.parse(localStorage.getItem('smartspend-prototype-1'))||base}catch{}
+  try{
+   const result=await execute(base,action,p)
+   mem=result.db
+   try{localStorage.setItem('smartspend-prototype-1',JSON.stringify(mem))}catch{}
+   return result.response
+  }catch(e){return {error:e.message,field:e.field,fields:e.fields}}
+ }
+ const r=await fetch(film?'/film-api':'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,p})})
+ return r.json()
+}
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const paths={
+ Dashboard:'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
+ Transactions:'M3 7h17l-4-4m4 14H3l4 4m-4-4 4-4M20 7l-4 4',
+ Wallets:'M20 8V5H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2m18 6h-6v4h6',
+ Budgets:'M12 3v9h9a9 9 0 1 1-9-9ZM16 3v5h5a8 8 0 0 0-5-5Z',
+ Goals:'M12 2a10 10 0 1 0 .01 0M12 6a6 6 0 1 0 .01 0M12 12l7-7',
+ Reports:'M4 20V10h3v10zm7 0V4h3v16zm7 0v-7h3v7z',
+ Insights:'M13 2l-2.5 7-7 2.5 7 2.5 2.5 7 2.5-7 6-2.5-6-2.5zM4 3v4m-2-2h4',
+ Compare:'M3 3v18h18M6 15l4-5 4 3 6-8',Import:'M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6',
+ Categories:'M3 3h9l9 9-9 9-9-9ZM8 8h.1',Alerts:'M3 17h18l-2-4V9a7 7 0 0 0-14 0v4zm7 3h4',
+ Settings:'M3 7h6m4 0h8M3 17h11m4 0h3M9 5h4v4H9zM14 15h4v4h-4z',
+ Users:'M11 12a4 4 0 1 0-.01 0M3 21v-2a7 5 0 0 1 14 0v2M17 5q7 3 0 6m2 4q3 1 3 6',
+ Activity:'M2 13h5l3-9 4 16 3-7h5',Backups:'M4 10a8 8 0 1 1 1 7M4 4v6h6M12 7v6l4 2',
+ Recurring:'M4 9q5-10 15-3l2 3m0-5v5h-5M20 15q-5 10-15 3l-2-3m0 5v-5h5',
+}
+const icon=k=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.Settings}"/></svg>`
+const brand=`<div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#d6f48b"/><path d="M29 10H16a6 6 0 0 0 0 12h8a4 4 0 0 1 0 8H10M20 6v5m0 19v4" stroke="#134536" stroke-width="4" stroke-linecap="round" fill="none"/></svg>SmartSpend</div>`
+const money=n=>esc(U?.currency||'EGP')+' '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+function fmt(s){if(!s)return '—';const [y,m,d]=s.slice(0,10).split('-');return U?.dateFormat==='YYYY-MM-DD'?s.slice(0,10):U?.dateFormat==='MM/DD/YYYY'?m+'/'+d+'/'+y:d+'/'+m+'/'+y}
+const labelMonth=m=>new Date(m+'-01T00:00:00Z').toLocaleString(U?.lang==='العربية'?'ar-EG':'en-GB',{month:'short',year:'numeric',timeZone:'UTC'})
+const pct=x=>+(100*x).toFixed(1)+'%'
+const button=(label,action,id='',cls='')=>`<button type="button" data-act="${action}" data-id="${esc(id)}" class="${cls}">${label}</button>`
+const nav=(to,text=to,cls='text')=>button(text,'go',to,cls)
+const control=(name,title,inner)=>`<label>${esc(title)}${inner}<span class="fieldErr" data-field="${name}"></span></label>`
+const input=(name,title,type='text',value='',extra='')=>control(name,title,`<input name="${name}" type="${type}" value="${esc(value)}" ${extra}>`)
+const select=(name,title,options,value='')=>control(name,title,`<select name="${name}">${options.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}" ${v===value?'selected':''}>${esc(t)}</option>`}).join('')}</select>`)
+const amount=(k,t,n)=>input(k,t,'number',n==null?'':(n/100).toFixed(2),'step="0.01" inputmode="decimal"')
+const dateField=(k,t,d)=>input(k,t,'date',d)
+const hidden=(k,v)=>`<input type="hidden" name="${k}" value="${esc(v)}">`
+const form=(action,fields,submit,cls='fields')=>`<form data-form="${action}" class="${cls}" novalidate>${fields}<button class="primary">${submit}</button><span class="err" role="alert"></span></form>`
+const panel=(title,content,cls='')=>`<article class="panel ${cls}">${title?'<h2>'+title+'</h2>':''}${content}</article>`
+const table=(cols,rows,empty='No records yet.')=>rows.length?`<div class="scroll"><table><thead><tr>${cols.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`:`<div class="empty">${empty}</div>`
+const stat=(name,value,caption,feature=false)=>`<div class="stat ${feature?'feature':''}"><b>${name}</b><div class="num">${value}</div><small>${caption}</small></div>`
+const row=(a,b)=>`<div class="line"><div>${a}</div><div class="flex">${b}</div></div>`
+const bar=(x,color='green')=>`<div class="rail"><i class="${color}" style="width:${Math.max(0,Math.min(100,x*100))}%"></i></div>`
+const colors=['#178163','#e7a044','#7f8eda','#e07055','#77c5b7','#a280be','#79954a','#4484ab']
+const dot=(i,k)=>`<span><i class="dot" style="background:${colors[i%colors.length]}"></i>${esc(k)}</span>`
+const actions=(id,del)=>button('Edit','edit',id,'sm')+button('Delete',del,id,'sm danger')
+const formHeading=(a,b)=>`<div class="between"><h2>${edit?b:a}</h2>${edit?button('Cancel','cancel','','text'):''}</div>`
+const wallets=()=>U.wallets.map(w=>[w.id,w.name])
+const category=(v)=>select('category','Category',U.categories,v)
+function login(){
+ const signup=auth==='signup',forgot=auth==='forgot',reset=auth==='reset',normal=auth==='signin'
+ const title={signin:'Welcome back',signup:'Create an account',forgot:'Reset your password',reset:'Choose a new password'}[auth]
+ return `<div class="auth"><section class="cover">${brand}<div><h1>Every expense.<br><span>One clear view.</span></h1><p>Keep your wallets, monthly budgets and savings goals together. See where your money goes, one day at a time.</p></div>
+ <svg class="art" viewBox="0 0 480 240" aria-hidden="true" fill="none"><defs><pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.15" fill="#689480"/></pattern></defs><rect width="480" height="240" fill="url(#dots)" opacity=".6"/><g transform="rotate(-8 190 120)"><rect x="37" y="33" width="281" height="163" rx="21" fill="#d8f68d"/><rect x="60" y="54" width="42" height="32" rx="7" fill="#91bf64"/><path d="M60 70H102M81 54V86" stroke="#d8f68d"/><path d="M61 152H135M61 169H165" stroke="#204d39" stroke-width="8" stroke-linecap="round"/><circle cx="267" cy="65" r="15" fill="#598f54"/><circle cx="285" cy="65" r="15" fill="#204d39"/></g><rect x="194" y="78" width="253" height="148" rx="20" fill="#fffef5"/><path d="M216 105H282" stroke="#173d33" stroke-width="8" stroke-linecap="round"/><path d="M215 199H426M215 163H426M215 127H426" stroke="#deeadf"/>${[27,53,38,63,49,89].map((v,i)=>`<rect x="${222+i*35}" y="${199-v}" width="19" height="${v}" rx="5" fill="${i===5?'#f1aa55':'#1f8667'}"/>`).join('')}<circle cx="421" cy="61" r="32" fill="#ffb35f"/><path d="M408 62l8 8 18-19" stroke="#153e33" stroke-width="5" stroke-linecap="round"/></svg>
+ <small>SMARTSPEND &nbsp; / &nbsp; CSE251</small></section><div class="join stack">${brand}<div class="kicker">${prototype?'Interactive prototype':'Personal workspace'}</div><h1>${title}</h1>
+ ${form(auth,(signup?input('name','Full name'):'')+(reset?hidden('token',startToken):input('email','Email address','email','','autocomplete="email"'))+(forgot?'':input('password',signup||reset?'Password · 8 or more characters':'Password','password')),{signin:'Sign in',signup:'Create account',forgot:'Send reset link',reset:'Save password'}[auth],'stack')}
+ ${normal?`<div class="between">${button('Create account','auth','signup','text')}${button('Forgot password?','auth','forgot','text')}</div><div class="divider">Explore sample data</div><div class="flex">${button(icon('Wallets')+' User demo','demo','User','sub')}${button(icon('Users')+' Admin demo','demo','Administrator')}</div>`:button('Back to sign in','auth','signin','text')}
+ ${S.mail?panel('Local demo mailbox','<p>'+esc(S.mail.email)+'</p>'+button('Open reset link','openReset','','text')):''}
+ <small>Classroom demo · Use fictional information. This browser has its own workspace. ${prototype?'Changes stay in this browser.':'Data is saved in SQLite.'}</small>
+ <div class="between">${button('Reset sample workspace','restart','','text sm')}${prototype?'':`<a href="./prototype">UI prototype ↗</a>`}</div></div></div>`
+}
+function chart(lineMode=false){
+ const ms=Array.from({length:6},(_,i)=>month(i-5,M))
+ const ds=ms.map(m=>report(U,interval(m)))
+ const keys=lineMode?U.categories.filter(k=>ds.some(d=>d.groups.some(g=>g.cat===k))):['Income','Expenses']
+ const values=keys.map((k,j)=>ds.map(d=>lineMode?(d.groups.find(g=>g.cat===k)?.amount||0):j?d.spent:d.income))
+ const max=Math.max(100,...values.flat()),x=i=>73+i*82,y=n=>180-156*n/max
+ const axis=[0,.25,.5,.75,1].map(v=>`<path d="M54 ${y(v*max)}H524" stroke="var(--edge)" stroke-dasharray="4 4"/><text x="46" y="${y(v*max)+4}" text-anchor="end">${new Intl.NumberFormat('en',{notation:'compact'}).format(v*max/100)}</text>`).join('')
+ return `<svg class="chart" viewBox="0 0 535 216" dir="ltr" role="img" aria-label="Six month trend">${axis}${ms.map((m,i)=>`<text x="${x(i)+13}" y="205" text-anchor="middle">${labelMonth(m).split(' ')[0]}</text>`).join('')}${values.map((v,j)=>{
+ const color=colors[j%colors.length]
+ const curve=lineMode?`<polyline points="${v.map((n,i)=>[x(i)+13,y(n)].join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2.6"/>`:''
+ return curve+v.map((n,i)=>`<g fill="${color}"><title>${esc(keys[j])} · ${labelMonth(ms[i])} · ${money(n)}</title>${lineMode?`<circle cx="${x(i)+13}" cy="${y(n)}" r="4"/>`:`<rect x="${x(i)-5+j*20}" y="${y(n)}" width="16" rx="4" height="${180-y(n)}"/>`}</g>`).join('')
+ }).join('')}</svg><div class="flex legend">${keys.map((k,i)=>dot(i,k)).join('')}</div>`
+}
+function donut(d){
+ if(!d.spent)return '<p class="empty">No expenses this month.</p>'
+ let prev=0
+ const slices=d.groups.map((g,i)=>{const start=prev;prev+=g.amount/d.spent*100;return colors[i%colors.length]+' '+start+'% '+prev+'%'}).join(',')
+ return `<div class="donut"><div role="img" aria-label="Expenses by category" class="ring" style="background:conic-gradient(${slices})"><div class="hole"><b>${d.groups.length}</b><small>Categories</small></div></div><div class="stack legend">${d.groups.map((g,i)=>`<div class="between">${dot(i,g.cat)}<b>${pct(g.amount/d.spent)}</b></div>`).join('')}</div></div>`
+}
+function ledgerTable(rows,manage=false){
+ const flagged=new Set(flags(U).map(e=>e.id))
+ return table(['Description','Date','Category','Wallet','Amount',...(manage?['Actions']:[])],rows.map(e=>[
+ '<b>'+esc(e.description)+'</b>'+(flagged.has(e.id)?'<small class="down">'+(e.decision||'Unusual')+'</small>':''),
+ fmt(e.date),esc(e.category),esc(U.wallets.find(w=>w.id===e.wallet)?.name),
+ `<b class="${e.type==='Income'?'up':''}">${e.type==='Income'?'+':'−'} ${money(e.amount)}</b>`,...(manage?[actions(e.id,'deleteEntry')]:[])
+ ]),'No transactions in this range.')
+}
+function stats(d){return '<div class="three">'+stat('Net balance',money(d.net),'Income less expenses',true)+stat('Income',money(d.income),'Total received')+stat('Expenses',money(d.spent),'Total spent')+'</div>'}
+function dashboard(){
+ const d=report(U,interval(M))
+ return stats(d)+'<div class="split">'+panel('Cash flow',chart())+panel('Spending by category',donut(d))+'</div>'+panel('',`<div class="between"><h2>Recent transactions</h2>${nav('Transactions','View all →')}</div>${ledgerTable(d.rows.slice(0,5))}`,'stack')
+}
+function ledgerPage(){
+ const r=U.entries.find(x=>x.id===edit)||{}
+ const rows=search(U,filter)
+ return panel('',formHeading('Add a transaction','Edit transaction')+form('entry',hidden('id',r.id)+select('type','Type',['Expense','Income'],r.type)+amount('amount','Amount',r.amount)+dateField('date','Date',r.date||today())+category(r.category)+select('wallet','Wallet',wallets(),r.wallet)+input('description','Description or source','text',r.description)+(edit?'':select('period','Repeat',['Once','Weekly','Monthly'])),edit?'Save changes':'Save entry'),'stack')+
+ panel('',`<div class="between"><h2>All entries · ${rows.length}</h2>${button('Clear filters','resetFilter','','text')}</div>`+
+ form('search',input('q','Keyword','search',filter.q)+dateField('from','From',filter.from)+dateField('to','To',filter.to)+select('category','Category',[['','All categories'],...U.categories],filter.category)+select('type','Type',[['','All types'],'Expense','Income'],filter.type)+select('wallet','Wallet',[['','All wallets'],...wallets()],filter.wallet)+select('sort','Sort by',['Date descending','Date ascending','Amount descending','Amount ascending'],filter.sort),'Apply filters')+ledgerTable(rows.slice(pg*15,pg*15+15),true)+pager(rows.length,15),'stack')
+}
+function pager(n,size){
+ return n<=size?'':`<div class="between">${pg?button('← Previous','page',pg-1):'<span></span>'}<small>${pg+1} / ${Math.ceil(n/size)}</small>${(pg+1)*size<n?button('Next →','page',pg+1):'<span></span>'}</div>`
+}
+function walletPage(){
+ const w=U.wallets.find(x=>x.id===edit)||{}
+ return panel('',formHeading('Add a wallet','Edit wallet')+form('wallet',hidden('id',w.id)+input('name','Wallet name','text',w.name)+amount('opening','Opening balance',w.opening??0),'Save wallet'),'stack')+'<div class="three">'+U.wallets.map((x,i)=>panel('',stat(esc(x.name),money(balance(U,x.id)),'Opening balance · '+money(x.opening),i===0)+'<div class="flex">'+actions(x.id,'deleteWallet')+'</div>','stack')).join('')+'</div>'
+}
+function categoriesPage(){
+ return panel('',formHeading('New category','Rename category')+form('category',hidden('old',edit)+input('name','Category name','text',edit),'Save category')+'<small>Deleting a custom category moves its entries to Other and removes its budget limits.</small>','stack')+panel('Categories',U.categories.map(x=>row(esc(x),defaults.includes(x)?'<small>Default</small>':actions(x,'deleteCategory'))).join(''))
+}
+function budgetPage(){
+ const b=U.budgets.find(x=>x.id===edit)||{}
+ return panel('',formHeading('New monthly budget','Edit budget')+form('budget',hidden('id',b.id)+category(b.category)+input('month','Month','month',b.month||M)+amount('limit','Monthly limit',b.limit),'Save budget'),'stack')+
+ '<div class="grid">'+(U.budgets.filter(x=>x.month===M).map(x=>{
+  const v=usage(U,x)
+  return panel('',`<div class="between"><h2>${esc(x.category)}</h2><b>${pct(v.ratio)}</b></div>${bar(v.ratio,v.color)}<p>${money(v.spent)} / ${money(x.limit)}</p>${row('Remaining',money(v.left))}${row('Daily allowance',money(v.daily))}${row('',actions(x.id,'deleteBudget'))}`)
+ }).join('')||'<p>No budgets this month.</p>')+'</div>'
+}
+function alertPage(){
+ return '<div class="grid">'+panel('Notifications',U.alerts.map(x=>row(`<b>${esc(x.text)}</b><small>${fmt(x.date)}</small>`,(x.read?'<small>Read</small>':button('Mark read','read',x.id,'sub sm'))+button('Delete','clear',x.id,'sm'))).join('')||'<p>You have no notifications.</p>')+
+ panel('Alert preferences',U.categories.map(x=>row(esc(x),button(U.mute.includes(x)?'Disabled':'Enabled','mute',x,U.mute.includes(x)?'sm':'sub sm'))).join(''))+'</div>'
+}
+function goalPage(){
+ return panel('New goal',form('goal',input('name','Goal name')+amount('target','Target amount')+dateField('due','Target date',month(3)+'-01'),'Create goal'))+'<div class="grid">'+U.goals.map(x=>{
+  const v=saved(x)
+  return panel('',`<div class="between"><h2>${esc(x.name)}</h2><span class="chip">${v>=x.target?'Achieved':pct(v/x.target)}</span></div><small>${fmt(x.due)} · ${money(x.target)}</small>${bar(v/x.target)}${row('Saved',money(v))}${row('Remaining',money(Math.max(0,x.target-v)))}${v>=x.target?'':form('contribute',hidden('goal',x.id)+select('wallet','From wallet',wallets())+amount('amount','Contribution'),'Add contribution')}`,'stack')
+ }).join('')+'</div>'
+}
+function compare(){
+ const [a,b]=cmp.map(m=>report(U,interval(m)).spent)
+ return panel('Compare two months',form('compare',input('first','First month','month',cmp[0])+input('second','Second month','month',cmp[1]),'Compare'))+'<div class="three">'+stat(labelMonth(cmp[0]),money(a),'Expenses')+stat(labelMonth(cmp[1]),money(b),'Expenses')+stat('Change',money(b-a),a?pct((b-a)/a):'No percentage with a zero baseline',true)+'</div>'+panel('Category trends · six months to '+labelMonth(M),chart(true))
+}
+function reportsPage(){
+ const d=report(U,period)
+ return panel('',`<div class="between"><h2>Report period</h2><div class="flex">${button('Last 7 days','week','','sm')}${button('Selected month','monthly','','sm')}</div></div>`+form('report',dateField('from','From',period.from)+dateField('to','To',period.to),'Preview report'),'stack')+
+ (d.rows.length?stats(d)+'<div class="grid">'+panel('Spending by category',d.groups.map(g=>row(esc(g.cat),money(g.amount))).join('')||'<p>No expenses.</p>')+panel('Top three expenses',d.top.map(x=>row(esc(x.description),money(x.amount))).join('')||'<p>No expenses.</p>')+'</div>'+panel('',`<div class="between"><h2>Preview · ${d.rows.length} entries</h2>${button('Export CSV','export','','primary')}</div>`+ledgerTable(d.rows),'stack'):'<p>No transactions in the selected range.</p>')
+}
+function insightPage(){
+ const v=insights(U,M),unusual=flags(U).filter(e=>e.date.startsWith(M))
+ return (v.eligible?'<div class="grid">'+stat('Largest category',v.total?esc(v.top.cat):'—',pct(v.top.share)+' of monthly spending',true)+
+ (v.tip?panel('Savings suggestion',`<p>A 10% reduction in ${esc(v.top.cat)} would save <b>${money(v.saving)}</b> per month or <b>${money(3*v.saving)}</b> over three months.</p>${button('Dismiss suggestion','dismissTip',M,'text')}`):panel('Suggestions','<p>No active suggestion.</p>'))+'</div>'+
+ panel('Monthly breakdown',table(['Category','Spent','Share','Previous month','Change'],v.groups.map(x=>[esc(x.cat),money(x.amount),pct(x.share),money(x.old),money(x.delta)]))):panel('More data is needed','<p>Add at least 10 transactions in this month to see the breakdown.</p>'))+
+ panel('Unusual expenses','<p>Each amount is compared with the mean plus two standard deviations of at least ten earlier expenses in the same category.</p>'+ (unusual.map(x=>row(`<b>${esc(x.description)} · ${money(x.amount)}</b><small>${x.n} earlier entries · threshold ${money(x.limit)}</small>`,x.decision||button('Confirm','confirmFlag',x.id,'sub sm')+button('Dismiss','dismissFlag',x.id,'sm'))).join('')||'<div class="empty">No unusual expenses.</div>'))
+}
+function importPage(){
+ const rows=batch?.rows||[],n=k=>rows.filter(r=>r.status===k).length
+ return panel('Upload transactions',`<p>Use date (YYYY-MM-DD), amount, category and description. An optional type column accepts Income or Expense. Each file goes into one wallet.</p>${button('Download sample CSV','example','','text')}`+form('preview',input('file','CSV file','file','','accept=".csv,text/csv"')+select('wallet','Wallet',wallets()),'Preview rows'),'stack')+
+ (batch?panel('Preview · '+esc(batch.file),`<div class="between"><p>${n('Ready')} ready · ${n('Duplicate')} duplicates · ${n('Rejected')} rejected</p>${button('Confirm import','import','','primary')}</div>`+table(['Row','Description','Amount','Status','Reason'],rows.map(r=>[r.number,esc(r.item?.description||'—'),r.item?money(r.item.amount):'—',r.status,esc(r.reason)])),'stack'):'')+
+ panel('Import history',table(['File','Date','Imported','Rejected','Duplicates'],U.history.map(h=>[esc(h.file),fmt(h.date),h.imported,h.rejected,h.duplicates])))
+}
+function settingsPage(){
+ return '<div class="grid">'+panel('Profile',`<small>${esc(U.email)}</small>`+form('profile',input('name','Full name','text',U.name)+select('currency','Display currency',['EGP','USD','EUR','SAR','AED','GBP'],U.currency),'Save profile','stack')+'<small>The currency label changes without converting amounts.</small>','stack')+
+ panel('Preferences',form('preferences',select('theme','Theme',['Light','Dark'],U.theme)+select('lang','Language',['English','العربية'],U.lang)+select('dateFormat','Date format',['DD/MM/YYYY','MM/DD/YYYY','YYYY-MM-DD'],U.dateFormat),'Save preferences','stack'))+
+ panel('Change password',form('changePassword',input('current','Current password','password')+input('password','New password','password'),'Update password','stack'))+
+ (U.role==='User'?panel('Delete account','<p>This permanently removes this account and its records from the demo workspace.</p>'+button('Delete my account','deleteSelf','','danger'),'stack'):'')+'</div>'
+}
+function usersPage(){
+ const rows=S.users.filter(x=>(x.name+' '+x.email).toLowerCase().includes(userSearch.toLowerCase()))
+ return panel('User accounts',form('users',input('q','Name or email','search',userSearch),'Search')+table(['Account','Role','Status','Actions'],rows.slice(pg*5,pg*5+5).map(x=>[esc(x.name)+'<small>'+esc(x.email)+'</small>',x.role,x.suspended?'Suspended':'Active',x.role==='User'?button(x.suspended?'Reactivate':'Suspend',x.suspended?'activate':'suspend',x.id,'sm')+button('Delete','deleteUser',x.id,'sm danger'):'—']))+pager(rows.length,5),'stack')
+}
+function adminPage(){
+ const days=Array.from({length:7},(_,i)=>addDays(today(),i-6)),max=Math.max(1,...Object.values(S.daily))
+ return '<div class="three">'+stat('Total accounts',S.users.length,'All roles',true)+stat('New accounts',S.users.filter(x=>x.created>=days[0]).length,'Last seven days')+stat('Transactions today',S.daily[today()]||0,'All personal accounts')+'</div>'+panel('Transactions by day',days.map(d=>row(fmt(d),'<div style="width:145px">'+bar((S.daily[d]||0)/max)+'</div><b>'+(S.daily[d]||0)+'</b>')).join(''))+panel('Latest activity',S.audit.slice(0,4).map(e=>row(esc(e.actor),esc(e.action))).join(''))
+}
+const pages={Dashboard:dashboard,Transactions:ledgerPage,Wallets:walletPage,Categories:categoriesPage,Budgets:budgetPage,Alerts:alertPage,Goals:goalPage,Compare:compare,Reports:reportsPage,Insights:insightPage,Import:importPage,Settings:settingsPage,
+ Recurring:()=>panel('Recurring transactions',table(['Description','Schedule','Next date','Amount',''],U.rules.map(r=>[esc(r.description),r.period,fmt(r.due),money(r.amount),button('Stop','stop',r.id,'sm danger')]),'Choose Weekly or Monthly when adding a transaction.')+nav('Transactions','Add a transaction →')),
+ Overview:adminPage,Users:usersPage,
+ Activity:()=>panel('Audit history',form('audit',select('user','User',[['','All users'],...S.users.map(x=>[x.id,x.name])],query.user)+dateField('from','From',query.from)+dateField('to','To',query.to),'Filter log')+table(['Action','By','Date','UTC'],S.audit.filter(x=>(!query.user||query.user===x.user)&&(!query.from||x.at.slice(0,10)>=query.from)&&(!query.to||x.at.slice(0,10)<=query.to)).map(x=>[esc(x.action),esc(x.actor),fmt(x.at),x.at.slice(11,19)])),'stack'),
+ Backups:()=>panel('Workspace backups','<p>Daily snapshots and manual copies retain the most recent seven versions. Restoring replaces the accounts and transactions in this workspace.</p><div>'+button('Create backup','backup','','primary')+'</div>'+table(['Snapshot (UTC)','Accounts','Recovery'],S.backups.map(x=>[esc(x.time.slice(0,19).replace('T',' ')),x.count,button('Restore','restore',x.id,'sm')])),'stack')
+}
+const translations={
+'Dashboard':'لوحة التحكم','Transactions':'المعاملات','Wallets':'المحافظ','Categories':'الفئات','Budgets':'الميزانيات','Goals':'الأهداف','Recurring':'المعاملات المتكررة','Import':'استيراد','Alerts':'التنبيهات','Insights':'تحليل الإنفاق','Reports':'التقارير','Compare':'مقارنة','Settings':'الإعدادات','Sign out':'تسجيل الخروج','Overview':'نظرة عامة','Activity':'سجل النشاط','Backups':'النسخ الاحتياطية','Users':'المستخدمون','Administrator':'المسؤول','User':'مستخدم',
+'Income':'الدخل','Expense':'مصروف','Expenses':'المصروفات','Net balance':'صافي الرصيد','Cash flow':'التدفق النقدي','Spending by category':'الإنفاق حسب الفئة','Recent transactions':'أحدث المعاملات','View all →':'عرض الكل','Total received':'إجمالي الدخل','Total spent':'إجمالي المصروفات','Income less expenses':'الدخل بعد المصروفات','Add entry':'إضافة معاملة','Personal workspace':'مساحة شخصية','Admin workspace':'مساحة الإدارة','Manage':'الإدارة','Explore':'التحليل','Preferences':'التفضيلات','Theme':'المظهر','Language':'اللغة','Date format':'تنسيق التاريخ','Save preferences':'حفظ التفضيلات','Save profile':'حفظ الملف الشخصي','Full name':'الاسم الكامل','Display currency':'عملة العرض','Profile':'الملف الشخصي','Light':'فاتح','Dark':'داكن',
+'Update password':'تحديث كلمة المرور','Change password':'تغيير كلمة المرور','Current password':'كلمة المرور الحالية','New password':'كلمة المرور الجديدة','Delete account':'حذف الحساب','Delete my account':'حذف حسابي','Description':'الوصف','Date':'التاريخ','Category':'الفئة','Wallet':'المحفظة','Amount':'المبلغ','Actions':'الإجراءات','Type':'النوع','Add a transaction':'إضافة معاملة','Edit transaction':'تعديل المعاملة','Save entry':'حفظ المعاملة','Save changes':'حفظ التغييرات','Cancel':'إلغاء','Repeat':'التكرار','Once':'مرة واحدة','Weekly':'أسبوعياً','Monthly':'شهرياً','Description or source':'الوصف أو المصدر','Edit':'تعديل','Delete':'حذف','Keyword':'كلمة البحث','Apply filters':'تطبيق الفلاتر','Clear filters':'إزالة الفلاتر','From':'من','To':'إلى','All categories':'جميع الفئات','All types':'جميع الأنواع','All wallets':'كل المحافظ','Sort by':'ترتيب حسب','Date descending':'الأحدث','Date ascending':'الأقدم','Amount ascending':'الأقل مبلغاً','Amount descending':'الأكبر مبلغاً',
+'Add a wallet':'إضافة محفظة','Edit wallet':'تعديل المحفظة','Wallet name':'اسم المحفظة','Opening balance':'الرصيد الافتتاحي','Save wallet':'حفظ المحفظة','New monthly budget':'ميزانية شهرية جديدة','Month':'الشهر','Monthly limit':'الحد الشهري','Save budget':'حفظ الميزانية','Remaining':'المتبقي','Daily allowance':'المتاح يوميًا','New goal':'هدف جديد','Target amount':'المبلغ المستهدف','Target date':'التاريخ المستهدف','Goal name':'اسم الهدف','Create goal':'إنشاء هدف','Add contribution':'إضافة مبلغ','Contribution':'المساهمة','Saved':'المدخر','From wallet':'من المحفظة','Achieved':'تم تحقيق الهدف','Notifications':'الإشعارات','Alert preferences':'تفضيلات التنبيهات','Enabled':'مفعّل','Disabled':'معطّل','Mark read':'تحديد كمقروء','Read':'مقروء','New category':'فئة جديدة','Category name':'اسم الفئة','Save category':'حفظ الفئة','Default':'افتراضي','Recurring transactions':'المعاملات المتكررة','Schedule':'التكرار','Next date':'التاريخ القادم','Stop':'إيقاف','Compare two months':'مقارنة شهرين','First month':'الشهر الأول','Second month':'الشهر الثاني','Change':'التغيير','Report period':'فترة التقرير','Preview report':'معاينة التقرير','Last 7 days':'آخر سبعة أيام','Selected month':'الشهر المختار','Top three expenses':'أكبر ثلاثة مصروفات','Export CSV':'تصدير CSV','Upload transactions':'رفع المعاملات','Download sample CSV':'تحميل نموذج CSV','CSV file':'ملف CSV','Preview rows':'معاينة الصفوف','Import history':'سجل الاستيراد','Imported':'تم استيرادها','Rejected':'مرفوضة','Duplicates':'مكررة','File':'الملف','No records yet.':'لا توجد سجلات بعد.','Unusual expenses':'مصروفات غير معتادة','Largest category':'أكبر فئة','Savings suggestion':'اقتراح للادخار','Dismiss suggestion':'إخفاء الاقتراح','Monthly breakdown':'التوزيع الشهري','Share':'النسبة','Spent':'المصروف','Previous month':'الشهر السابق','Confirm':'تأكيد','Dismiss':'إخفاء','Food':'الطعام','Transportation':'المواصلات','Health':'الصحة','Shopping':'التسوق','Bills':'الفواتير','Entertainment':'الترفيه','Other':'أخرى','Search':'البحث','Account':'الحساب','Role':'الدور','Suspend':'إيقاف','Reactivate':'تفعيل','Active':'نشط','Suspended':'موقوف','User accounts':'حسابات المستخدمين','Name or email':'الاسم أو البريد','Status':'الحالة','Total accounts':'إجمالي الحسابات','New accounts':'حسابات جديدة','Transactions today':'معاملات اليوم','Transactions by day':'المعاملات اليومية','Latest activity':'آخر نشاط','Audit history':'سجل المراجعة','Filter log':'تصفية','Action':'الإجراء','By':'بواسطة','All users':'جميع المستخدمين','Workspace backups':'نسخ مساحة العمل','Create backup':'نسخ احتياطي','Restore':'استعادة','Recovery':'استرداد','Accounts':'الحسابات'
+}
+function draw(){
+ document.body.classList.toggle('dark',U?.theme==='Dark')
+ document.documentElement.dir=U?.lang==='العربية'?'rtl':'ltr'
+ document.documentElement.lang=U?.lang==='العربية'?'ar':'en'
+ if(!U){app.innerHTML=login();return}
+ const admin=U.role==='Administrator'
+ const links=admin?['Overview','Users','Activity','Backups','Settings']:['Dashboard','Transactions','Wallets','Budgets','Goals','Recurring','Categories','Import','Reports','Compare','Insights','Alerts','Settings']
+ if(!links.includes(pageName))pageName=links[0]
+ const sections=links.map(k=>(k==='Reports'?'<small>Explore</small>':k==='Wallets'?'<small>Manage</small>':'')+nav(k,icon(k==='Overview'?'Dashboard':k)+' '+k+(k==='Alerts'&&U.alerts.some(x=>!x.read)?' <b class="chip">'+U.alerts.filter(x=>!x.read).length+'</b>':''),pageName===k?'selected':'')).join('')
+ const monthPicker=['Dashboard','Budgets','Insights','Compare','Reports'].includes(pageName)?`<input aria-label="Month" type="month" id="month" class="mini" value="${M}">`:''
+ app.innerHTML=`<aside>${brand}<nav>${sections}</nav><div class="bottom"><div><b>${esc(U.name)}</b><small>${U.role}</small></div>${button('Sign out','signout')}</div></aside>
+ <main><section><header class="between"><div class="flex">${button('☰','menu','','mobile')}<div><div class="kicker">${prototype?'UI prototype':admin?'Admin workspace':'Personal workspace'}</div><h1>${pageName}</h1></div></div>
+ <div class="flex">${monthPicker}${!admin&&pageName!=='Transactions'?nav('Transactions','<span>＋</span> Add entry','primary'):''}</div></header><div class="stack">${pages[pageName]()}</div></section></main>`
+ if(U.lang==='العربية'){
+  const walker=document.createTreeWalker(app,NodeFilter.SHOW_TEXT)
+  while(walker.nextNode()){
+   const n=walker.currentNode,v=n.nodeValue.trim()
+   if(Object.hasOwn(translations,v))n.nodeValue=n.nodeValue.replace(v,translations[v])
+  }
+ }
+}
+function toast(message){
+ if(film||!message)return
+ const n=document.querySelector('#notice')
+ n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3600)
+}
+function download(text,file){
+ const url=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+function go(k){pageName=k;edit=null;batch=null;pg=0;draw();window.scrollTo(0,0)}
+async function run(a,p={},el){
+ try{
+  const r=await request(a,p)
+  if(r.error){
+   if(el){
+    el.querySelector('.err').textContent=r.error
+    el.querySelectorAll('.fieldErr').forEach(e=>{e.textContent=r.fields?.[e.dataset.field]||(r.field===e.dataset.field?r.error:'');el.elements.namedItem(e.dataset.field)?.classList.toggle('bad',!!e.textContent)})
+   }else toast(r.error)
+   if(r.error==='Sign in to continue.'){U=null;S={};draw()}
+   return r
+  }
+  const prev=U?.id;S=r;U=r.user
+  if(!U&&['reset','signout','deleteSelf','restart'].includes(a)){auth='signin';startToken='';if(location.hash)location.hash=''}
+  if(prev!==U?.id){
+   filter={};query={};userSearch='';M=month();period=interval(M);pg=0;batch=null;pageName=U?.role==='Administrator'?'Overview':'Dashboard'
+  }
+  if(a==='search'){filter=p;pg=0}
+  if(a==='preview')batch={...p,rows:r.preview}
+  if(a==='import')batch=null
+  if(a==='report')period=p
+  if(a==='budget')M=p.month
+  if(a==='export'&&!film)download(r.csv,'SmartSpend_'+p.from+'_'+p.to+'.csv')
+  if(a==='deleteEntry'||a==='deleteUser')pg=0
+  if(a!=='inspect'){edit=null;draw();toast(r.message)}
+  return r
+ }catch(e){console.error(e);toast('Could not load this request. Please try again.');if(film)throw e}
+}
+app.addEventListener('change',e=>{
+ if(e.target.id==='month'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)){
+  M=e.target.value;period=interval(M);edit=null;draw()
+ }
+})
+app.addEventListener('submit',async e=>{
+ e.preventDefault()
+ const f=e.target,p=Object.fromEntries(new FormData(f)),a=f.dataset.form
+ if(a==='compare'){
+  if(!p.first||!p.second)return toast('Choose two months.')
+  cmp=[p.first,p.second];return draw()
+ }
+ if(a==='users'){userSearch=p.q;pg=0;return draw()}
+ if(a==='audit'){query=p;return draw()}
+ if(a==='preview'){
+  if(!p.file?.size||p.file.size>500000)return toast('Choose a CSV file up to 500 KB.')
+  p.csv=await p.file.text();p.file=p.file.name
+ }
+ const b=f.querySelector('button');b.disabled=true
+ try{await run(a,p,f)}finally{b.disabled=false}
+})
+app.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-act]')
+ if(!b){if(!e.target.closest('aside'))app.querySelector('aside')?.classList.remove('open');return}
+ const {act:a,id}=b.dataset
+ if(a==='menu')return app.querySelector('aside').classList.toggle('open')
+ if(a==='go')return go(id)
+ if(a==='auth'){auth=id;return draw()}
+ if(a==='openReset'){auth='reset';startToken=S.mail.token;return draw()}
+ if(a==='page'){pg=Number(id);return draw()}
+ if(a==='edit'||a==='cancel'){edit=id||null;draw();return window.scrollTo(0,0)}
+ if(a==='resetFilter'){filter={};pg=0;return draw()}
+ if(a==='example')return download('date,amount,category,description\n'+today()+',28.50,Food,Snack\n'+today()+',28.50,Food,Snack\n'+today()+',-3,Bills,Invalid amount','SmartSpend_sample.csv')
+ const confirmations={restart:'Erase this browser’s entire SmartSpend sample workspace, including registered accounts?',deleteSelf:'Permanently delete this account and its data?',deleteUser:'Permanently delete this user and their data?',restore:'Replace this workspace with the selected backup?',deleteCategory:'Move these entries to Other and remove the category and its budgets?',deleteWallet:'Delete this wallet?',deleteBudget:'Delete this monthly budget?',deleteEntry:'Delete this transaction and update its wallet?',stop:'Stop this rule and retain its past transactions?',import:'Import the valid, nonduplicate rows?'}
+ if(confirmations[a]&&!confirm(confirmations[a]))return
+ b.disabled=true
+ try{
+  if(a==='import'){const {rows,...payload}=batch;return await run(a,{...payload,confirm:true})}
+  if(a==='week'||a==='monthly')return await run('report',a==='week'?{from:addDays(today(),-6),to:today()}:interval(M))
+  if(a==='export')return await run('export',period)
+  if(a==='confirmFlag'||a==='dismissFlag')return await run('flag',{id,action:a==='confirmFlag'?'Confirmed':'Dismissed'})
+  await run(a,{id,role:id,category:id,old:id,month:M,confirm:!!confirmations[a]})
+ }finally{b.disabled=false}
+})
+await run("state")
+</script></body></html>
