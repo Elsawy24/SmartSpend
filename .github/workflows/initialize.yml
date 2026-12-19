@@ -1,0 +1,91 @@
+name: Initialize SmartSpend
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/initialize.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Elsawy24/SmartSpend' && github.event.before == 'd3f26c574330a8c8b8b2fa087b7788cbc923d78a'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the project and import the service branches
+        run: |
+          echo '7c29fd5dc3b32831b998441d2b0035fbe0ef93acda1cabebe5f9db895b16dae6  SmartSpend.bundle' | sha256sum --check
+          git bundle verify SmartSpend.bundle
+          git fetch ./SmartSpend.bundle 'refs/heads/*:refs/remotes/seed/*'
+          test "$(git rev-parse refs/remotes/seed/main)" = '7764012c774ac9733c7d6b529cf0b63cac3f92e8'
+          test "$(git for-each-ref --format='%(refname)' refs/remotes/seed/team/ | wc -l)" = 6
+          git config user.name 'SmartSpend Project Builder'
+          git config user.email builder@example.invalid
+          git merge --no-commit --allow-unrelated-histories refs/remotes/seed/main
+          git rm SmartSpend.bundle
+      - name: Run Node and SQLite tests and build the public pages
+        run: |
+          npm install --ignore-scripts --no-save --no-package-lock --no-audit --no-fund sql.js@1.13.0 bcryptjs@3.0.3
+          node --test tests/*.test.js
+          node pages.js
+          node --check docs/app/app.js
+          node --check docs/app/sql-worker.js
+          test -s docs/app/sql-wasm.wasm
+          test -s docs/prototype/index.html
+          test -s docs/video/SmartSpend_Demo.webm
+      - name: Publish main and all six branches together
+        run: |
+          sed -i '2a \n[Open the app](https://elsawy24.github.io/SmartSpend/app/) · [Try the prototype](https://elsawy24.github.io/SmartSpend/prototype/) · [Watch the demonstration](https://elsawy24.github.io/SmartSpend/video/)\n' README.md
+          git add README.md
+          git add -f docs
+          git commit -m 'Integrate the six SmartSpend service branches, tested application and public pages'
+          git push --atomic origin HEAD:refs/heads/main 'refs/remotes/seed/team/*:refs/heads/team/*'
+  record:
+    name: Record the live Node and SQLite demonstration
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare screen recording tools
+        run: |
+          if ! (command -v ffmpeg && command -v xvfb-run && command -v xauth); then
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y ffmpeg xvfb xauth
+          fi
+          command -v google-chrome
+          npm install --no-save --ignore-scripts --no-audit --no-fund bcryptjs@3.0.3
+      - name: Capture the app's own guided tour using an isolated sample database
+        run: |
+          FILM=1 node server.js > "$RUNNER_TEMP/film.log" 2>&1 &
+          curl --retry 12 --retry-connrefused -fsS http://127.0.0.1:4173/ -o /dev/null
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e <<'RECORD'
+          google-chrome --user-data-dir="$RUNNER_TEMP/smartspend-screen" --no-first-run --no-default-browser-check --disable-dev-shm-usage --window-position=0,0 --window-size=1600,1000 --kiosk --app=http://127.0.0.1:4173/demo >"$RUNNER_TEMP/browser.log" 2>&1 &
+          for t in {1..35}; do grep -q TOUR_START "$RUNNER_TEMP/film.log" && break; sleep 1; done
+          grep -q TOUR_START "$RUNNER_TEMP/film.log" || { tail -15 "$RUNNER_TEMP/browser.log"; exit 1; }
+          ffmpeg -nostdin -loglevel error -f x11grab -draw_mouse 0 -framerate 6 -video_size 1600x1000 -i "$DISPLAY" -an -c:v libx264 -threads 2 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart -t 335 docs/video/SmartSpend_Live.mp4 &
+          encoder=$!
+          for t in {1..325}; do grep -q TOUR_COMPLETE "$RUNNER_TEMP/film.log" && break; sleep 1; done
+          kill -INT "$encoder" || true
+          wait "$encoder" || true
+          grep -q TOUR_COMPLETE "$RUNNER_TEMP/film.log"
+          ffprobe -v error -show_entries format=duration,size docs/video/SmartSpend_Live.mp4
+          RECORD
+      - name: Publish the verified recording alongside the shorter rendered walkthrough
+        run: |
+          sed -i 's/SmartSpend_Demo.webm/SmartSpend_Live.mp4/g; s/Download WebM/Download live recording (MP4)/; s/4 min 20 sec/Live app recording/; s@</html>@ · <a href="./SmartSpend_Demo.webm">Rendered walkthrough (WebM)</a></html>@' docs/video/index.html
+          git config user.name 'SmartSpend Project Builder'
+          git config user.email builder@example.invalid
+          git add -f docs/video/SmartSpend_Live.mp4 docs/video/index.html
+          git commit -m 'Add live walkthrough showing both roles and SQLite before and after an expense'
+          git push origin HEAD:refs/heads/main
